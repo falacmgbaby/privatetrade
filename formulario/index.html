@@ -199,7 +199,7 @@
             <span id="formError" class="error">Por favor, preencha todos os campos corretamente.</span>
 
             <!-- Botão de envio redirecionando para a pasta 'verificacao' -->
-            <button type="submit" class="button" onclick="window.location.href = '/privatetrade/verificacao';">ENVIAR</button>
+            <button type="submit" class="button">ENVIAR</button>
         </form>
 
     </div>
@@ -213,6 +213,8 @@
         const emailInput = document.getElementById('email');
         const emailError = document.getElementById('emailError');
         const formError = document.getElementById('formError');
+        const submitButton = document.querySelector('.button[type="submit"]'); // Botão "ENVIAR"
+        const form = document.querySelector('#form');
 
         temContaLoveSelect.addEventListener('change', function() {
             emailContainer.style.display = 'block'; // Exibe o campo de e-mail independentemente de "Sim" ou "Não"
@@ -225,22 +227,44 @@
             }
         });
 
-        // Validação simples do e-mail
-        document.querySelector('#form').addEventListener('submit', function(event) {
+        // Função de validação para o formulário
+        function validateForm() {
+            let isValid = true;
             const emailValue = emailInput.value;
             const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-            // Validação do e-mail e campos
-            if (!emailPattern.test(emailValue)) {
+            // Verifica se todos os campos obrigatórios estão preenchidos
+            const operacaoValue = document.getElementById('operacao').value;
+            const temContaLoveValue = temContaLoveSelect.value;
+
+            if (!operacaoValue || !temContaLoveValue) {
+                isValid = false;
+            }
+
+            // Validação do e-mail
+            if (!emailValue || !emailPattern.test(emailValue)) {
                 emailError.style.display = 'block';
-                formError.style.display = 'none';
-                event.preventDefault(); // Impede o envio do formulário se o e-mail não for válido
-            } else if (temContaLoveSelect.value === 'nao' && !document.querySelector('.button-blue:focus')) {
-                formError.style.display = 'block'; // Mostra erro se não clicaram no botão de criar conta
-                event.preventDefault();
+                isValid = false;
             } else {
                 emailError.style.display = 'none';
+            }
+
+            // Se tudo estiver válido, permite o envio
+            if (isValid) {
                 formError.style.display = 'none';
+                return true;
+            } else {
+                formError.style.display = 'block';
+                return false;
+            }
+        }
+
+        // Validação no envio do formulário
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // Impede o envio padrão
+
+            if (validateForm()) {
+                window.location.href = "/privatetrade/verificacao"; // Redireciona após a validação
             }
         });
     </script>
